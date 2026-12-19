@@ -7,7 +7,6 @@
  .chain{left:49.57%;width:.86cqw;top:-.65cqw;height:17cqw}
  .mirror{width:12.65%;left:43.675%;top:15.4cqw;box-shadow:0 0 2cqw #f9b3bf80}
  .finale .mirror{box-shadow:0 0 2cqw #ffd98f85,0 0 3cqw #ff89cd66}
- #guests::after{background-image:url(desktop.webp);clip-path:inset(38.45cqw 47% calc(100% - 39.55cqw) 47%)}
  .party .credits{height:9cqw;padding:0;justify-content:center;line-height:1.55;font-size:clamp(13px,1.18cqw,20px)}
  .party .credits::before{display:none}
  .party .author::after{inset:-.5em}
