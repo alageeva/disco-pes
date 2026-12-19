@@ -59,8 +59,7 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 #testDays button{width:44px;height:44px;font-size:26px}
 #testDays select{background:transparent;color:inherit;font:inherit;border:0;max-width:60vw}
 #guests .pendulum{position:absolute;top:160.25641cqw;left:0;width:100%;height:90cqw;transform-origin:50% 0;z-index:3}
-/* Keep the top link behind the scalloped lower edge of the sign. */
-#guests::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:url("mobile/room6.webp") top center/100% auto no-repeat;clip-path:polygon(47% 156cqw,53% 156cqw,53% 159.55cqw,52.3% 160cqw,51.4% 160cqw,50.35% 159.55cqw,49.6% 160cqw,48.8% 160.2cqw,48% 160.1cqw,47% 159.7cqw)}
+@media(max-width:767px){.pendulum .chain{top:-.75cqw;height:61.4423cqw;background-position:center -2.25cqw}}
 .chain{position:absolute;left:calc(50% - 1.5cqw);width:3cqw;top:-3cqw;height:63.6923cqw;background:url("chain.svg") center top/100% auto repeat-y}
 .mirror{position:absolute;width:33.08%;left:33.46%;top:58.974cqw;border-radius:50%;box-shadow:0 0 5cqw 1cqw #f9b3bf80}
 .moving{animation:sway 1.65s ease-in-out infinite alternate}
@@ -81,7 +80,9 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 @keyframes bop{25%{transform:translateY(-5px)}50%,100%{transform:none}}
 #warmup.done{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#warmup i{animation:none}#warmup{transition:none}}
-</style><link rel="stylesheet" href="desktop.css">
+.placard{left:0;top:138.461538cqw;width:100%;pointer-events:none;z-index:4}
+@media(min-width:768px){.placard{top:31.25cqw}}
+</style><link rel="stylesheet" href="desktop.css?v=33">
 <div id="warmup" role="status"><section><picture><source media="(prefers-reduced-motion:reduce)" srcset="rest25.webp"><img src="warmup25.webp" width="480" height="334" fetchpriority="high" alt=""></picture>Разминаем лапы<br><i></i><i></i><i></i></section></div>
 <noscript><style>#warmup{display:none}</style></noscript>
 <script>
@@ -110,6 +111,7 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 <picture style="position:static"><source media="(max-width: 767px)" srcset="mobile/room6.webp" width="390" height="2467"><img class="scene" src="desktop.webp" width="1440" height="2169" style="height:auto" alt="Новогодняя вечеринка собак у ёлки. Найди того, кто сегодня танцует!"></picture>
 <h1>Диско<span>пёс</span></h1><p>Новогодний<br>календарь для собак<br>и их людей</p>
 <button class="arrow" aria-label="На вечеринку"></button>
+<picture class="placard" aria-hidden="true"><source media="(max-width:767px)" srcset="strings/m6.webp"><img src="strings/d6.webp" alt=""></picture>
 <button class="jump" aria-label="Найди того, кто сегодня танцует!"></button>
 <button id="dog" aria-label="Танцующий корги. Открыть открытку"><canvas width="256" height="256" style="display:block;width:100%;height:auto;background:center/contain no-repeat url(teal-still.png)"></canvas></button>
 <footer class="credits"><div>Идея и дизайн — <a class="author" href="https://t.me/alageeva" target="_blank" rel="noopener" aria-label="Саша А. — Telegram @alageeva">Саша А</a>.</div><div>Арт-директор — басенджи Груви</div></footer>
@@ -232,4 +234,4 @@ share.onclick=async()=>{
    if(request===postcardRequest)out.textContent=text
  }
 }
-</script></html>
+</script><script src="strings.js?v=34"></script></html>
