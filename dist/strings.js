@@ -1,11 +1,11 @@
 ;(()=>{
  const small=matchMedia('(max-width:767px)').matches
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
- if(reduce.matches)return
+ if(reduce.matches&&small)return
  const main=document.querySelector('main')
  const width=small?390:1440
  const layers=small?[[0,260,0],[1,260,38],[2,260,62],[3,430,50],[4,460,64],[5,555,128]]:
- [[0,0,0],[1,0,42],[2,195,70],[3,320,98],[5,425,132]]
+ [[0,0,0],[1,0,42],[2,195,70],['stars',490,70],[3,320,98],['beads',515,98],[5,425,132]]
  const group=document.createElement('div')
  group.setAttribute('aria-hidden','true')
  group.style.cssText='inset:0;pointer-events:none;overflow:hidden'
@@ -13,7 +13,11 @@
   const img=new Image()
   img.alt=''
   img.style.cssText='position:absolute;left:0;top:'+100*y/width+'cqw;width:100%;height:auto'
-  img.src='strings/'+(small?'m':'d')+id+'.webp'
+  if(typeof id==='string'){
+   img.style.left=100*520/width+'%'
+   img.style.width=100*400/width+'%'
+   img.src='strings/'+id+'.png'
+  }else img.src='strings/'+(small?'m':'d')+id+'.webp'
   group.append(img)
   return [img,depth]
  })
