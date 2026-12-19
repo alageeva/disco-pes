@@ -55,6 +55,8 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 #guests button{opacity:1}
 #guests button:enabled{pointer-events:auto}
 #guests canvas{position:absolute;inset:0;width:100%;height:auto}
+body{touch-action:manipulation}
+#testDays[hidden]{display:none}
 #testDays{position:fixed;bottom:calc(10px + var(--bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#fff2d1;color:#24360e;border-radius:22px;z-index:9;box-shadow:0 3px 14px #0004}
 #testDays button{width:44px;height:44px;font-size:26px}
 #testDays select{background:transparent;color:inherit;font:inherit;border:0;max-width:60vw}
@@ -219,7 +221,9 @@ function mountParty(){
   select=document.createElement('select');select.ariaLabel='День для проверки'
   schedule.forEach((i,k)=>select.add(new Option((k+20)+' декабря · '+labels[i],k)))
   select.add(new Option('Все танцуют',12))
+  panel.hidden=true
   function choose(n){
+   panel.hidden=true
    all=n===12
    show(all?11:n,!all)
    history.replaceState(null,'',location.pathname+'?preview='+(all?'all':n+20))
@@ -231,6 +235,31 @@ function mountParty(){
    return b
   }
   panel.append(step('‹',-1),select,step('›',1));document.body.append(panel)
+  let taps=[]
+  document.addEventListener('click',e=>{
+   if(dlg.open||panel.contains(e.target)||e.target.closest('button,a,dialog,select,.mirror')){
+    taps=[]
+    return
+   }
+   if(!panel.hidden){panel.hidden=true;taps=[];return}
+   const now=performance.now()
+   taps=taps.filter(t=>now-t.time<950&&Math.hypot(t.x-e.clientX,t.y-e.clientY)<42)
+   taps.push({x:e.clientX,y:e.clientY,time:now})
+   if(taps.length===3){
+    taps=[]
+    window.getSelection()?.removeAllRanges()
+    panel.hidden=false
+   }
+  },true)
+  document.addEventListener('keydown',e=>{
+   if(dlg.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+   if(e.key==='Escape'){panel.hidden=true;return}
+   if(e.target===select)return
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault()
+    choose((Number(select.value)+(e.key==='ArrowRight'?1:12))%13)
+   }
+  })
  }
  let current=-2,frame=0,opened=-1,revision=0
  const painters=new Map(), memory=new Set(),sign=$('.jump')
