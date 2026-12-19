@@ -56,6 +56,10 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 #guests button:enabled{pointer-events:auto}
 #guests canvas{position:absolute;inset:0;width:100%;height:auto}
 body{touch-action:manipulation}
+@media(max-width:767px){
+ main{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+ main img{-webkit-user-drag:none}
+}
 #testDays[hidden]{display:none}
 #testDays{position:fixed;bottom:calc(10px + var(--bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#fff2d1;color:#24360e;border-radius:22px;z-index:9;box-shadow:0 3px 14px #0004}
 #testDays button{width:44px;height:44px;font-size:26px}
@@ -236,6 +240,38 @@ function mountParty(){
   }
   panel.append(step('‹',-1),select,step('›',1));document.body.append(panel)
   let taps=[]
+  const scene=document.querySelector('main')
+  let swipe=null,skipClick=false
+  scene.addEventListener('dragstart',e=>{if(mobile.matches)e.preventDefault()})
+  document.addEventListener('pointerdown',e=>{
+   swipe=null
+   skipClick=false
+   if(!mobile.matches||dlg.open||!panel.hidden||!e.isPrimary||e.button!==0||
+      !scene.contains(e.target)||e.target.closest('a'))return
+   swipe={x:e.clientX,y:e.clientY,id:e.pointerId}
+  },true)
+  document.addEventListener('pointercancel',()=>{swipe=null})
+  document.addEventListener('pointermove',e=>{
+   if(!swipe||swipe.id!==e.pointerId)return
+   const dy=Math.abs(e.clientY-swipe.y)
+   if(dy>12&&dy>Math.abs(e.clientX-swipe.x))swipe=null
+  })
+  document.addEventListener('pointerup',e=>{
+   const start=swipe
+   swipe=null
+   if(!start||start.id!==e.pointerId||dlg.open||!panel.hidden)return
+   const dx=e.clientX-start.x,dy=e.clientY-start.y
+   if(Math.abs(dx)<48||Math.abs(dx)<1.6*Math.abs(dy))return
+   skipClick=true
+   taps=[]
+   choose((Number(select.value)+(dx<0?1:12))%13)
+  })
+  document.addEventListener('click',e=>{
+   if(!skipClick||!e.detail)return
+   skipClick=false
+   e.preventDefault()
+   e.stopImmediatePropagation()
+  },true)
   document.addEventListener('click',e=>{
    if(dlg.open||panel.contains(e.target)||e.target.closest('button,a,dialog,select,.mirror')){
     taps=[]
