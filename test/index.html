@@ -220,7 +220,7 @@ function mountParty(){
   function choose(n){
    all=n===12
    show(all?11:n,!all)
-   history.replaceState(null,'','?preview='+(all?'all':n+20))
+   history.replaceState(null,'',location.pathname+'?preview='+(all?'all':n+20))
   }
   select.onchange=()=>choose(+select.value)
   function step(label,delta){
