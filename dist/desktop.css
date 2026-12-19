@@ -3,7 +3,7 @@
  main p,main>.wires{clip-path:inset(100%)}
  main h1{top:4.444444cqw;font:400 11.44867cqw/1.1 Bristol,sans-serif;white-space:nowrap;color:white;pointer-events:auto;user-select:text;cursor:text}
  main h1 span{display:inline}
- main h1 .dash{display:inline-block;width:3cqw;text-align:left;transform-origin:left center;transform:translate(.24cqw,.65cqw) scale(.4,.65)}
+ main h1 .dash{display:inline-block;width:3cqw;text-align:left;transform-origin:left center;transform:translate(.38cqw,.65cqw) scale(.256,.65)}
  main:not(.layered) h1::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#24360e 0 3.333333cqw,#2c4010 3.333333cqw 6.666667cqw);clip-path:inset(0 26%)}
  main:not(.layered) h1{isolation:isolate}
  .arrow{top:24cqw;left:46%;width:8%;height:7cqw}
