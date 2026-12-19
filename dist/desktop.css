@@ -1,0 +1,15 @@
+@media(min-width:768px){
+ main{width:min(100%,1600px)}
+ main h1,main p,main>.wires{clip-path:inset(100%)}
+ .arrow{top:24cqw;left:46%;width:8%;height:7cqw}
+ .jump,.jump:not(:empty){top:33.25cqw;left:39.25%;width:21.8%;height:6.4cqw;background:none;z-index:5;transform:rotate(-3deg);font:700 clamp(13px,1.56cqw,26px)/1.07 Cygre,sans-serif;color:#24360e;text-wrap:balance;padding:0 1.1cqw}
+ #guests .pendulum{top:39.4cqw}
+ .chain{left:49.57%;width:.86cqw;top:-.65cqw;height:17cqw}
+ .mirror{width:12.65%;left:43.675%;top:15.4cqw;box-shadow:0 0 2cqw #f9b3bf80}
+ .finale .mirror{box-shadow:0 0 2cqw #ffd98f85,0 0 3cqw #ff89cd66}
+ #guests::after{background-image:url(desktop.webp);clip-path:inset(38.45cqw 47% calc(100% - 39.55cqw) 47%)}
+ .party .credits{height:9cqw;padding:0;justify-content:center;line-height:1.55;font-size:clamp(13px,1.18cqw,20px)}
+ .party .credits::before{display:none}
+ .party .author::after{inset:-.5em}
+ #guests button:focus-visible{outline:3px dashed #ffefb9;border-radius:20%}
+}
