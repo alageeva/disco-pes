@@ -17,7 +17,8 @@
    img.style.left=100*520/width+'%'
    img.style.width=100*400/width+'%'
    img.src='strings/'+id+'.png'
-  }else img.src='strings/'+(small?'m':'d')+id+'.webp'
+  }else if(!small&&id===0)img.src='strings/wall.png'
+  else img.src='strings/'+(small?'m':'d')+id+'.webp'
   group.append(img)
   return [img,depth]
  })
@@ -41,6 +42,7 @@
  function update(){if(!frame)frame=requestAnimationFrame(draw)}
  Promise.all(items.map(([img])=>img.decode())).then(()=>{
   main.querySelector('picture').after(group)
+  main.classList.add('layered')
   draw()
   addEventListener('scroll',update,{passive:true})
   addEventListener('resize',update)
