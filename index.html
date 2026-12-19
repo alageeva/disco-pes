@@ -8,7 +8,7 @@
 main{width:min(100%,510px);margin:auto;position:relative;container-type:inline-size;box-shadow:0 0 70px #0004}
 img{display:block;width:100%}button,a{cursor:pointer;touch-action:manipulation;color:inherit}button{font:inherit;padding:0;border:0;background:none}
 main>*:not(.scene){position:absolute;text-align:center}h1,p{margin:0;width:100%;pointer-events:none}
-h1{font:normal 28.56cqw/.8 Bristol;top:12.1cqw}h1 span{display:block}main p{font-size:6.4cqw;line-height:7.18cqw;top:59.7cqw}
+h1{font:normal 28.56cqw/.8 Bristol;top:12.1cqw}h1 span{display:block}h1 .dash{display:none}main p{font-size:6.4cqw;line-height:7.18cqw;top:59.7cqw}
 .jump{z-index:5;left:18%;width:64%;top:140cqw;height:21cqw}
 .arrow{left:41%;width:18%;top:82cqw;height:16cqw}
 #dog{width:39cqw;left:54.5cqw;top:421.5cqw;transform:scaleX(-1);border-radius:40%}
@@ -82,7 +82,7 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 @media(prefers-reduced-motion:reduce){#warmup i{animation:none}#warmup{transition:none}}
 .placard{left:0;top:138.461538cqw;width:100%;pointer-events:none;z-index:4}
 @media(min-width:768px){.placard{top:31.25cqw}}
-</style><link rel="stylesheet" href="desktop.css?v=33">
+</style><link rel="stylesheet" href="desktop.css?v=36">
 <div id="warmup" role="status"><section><picture><source media="(prefers-reduced-motion:reduce)" srcset="rest25.webp"><img src="warmup25.webp" width="480" height="334" fetchpriority="high" alt=""></picture>Разминаем лапы<br><i></i><i></i><i></i></section></div>
 <noscript><style>#warmup{display:none}</style></noscript>
 <script>
@@ -109,7 +109,7 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 <ellipse cx="136" cy="241" rx="18" ry="17" fill="#ed3326"/>
 </svg></div>
 <picture style="position:static"><source media="(max-width: 767px)" srcset="mobile/room6.webp" width="390" height="2467"><img class="scene" src="desktop.webp" width="1440" height="2169" style="height:auto" alt="Новогодняя вечеринка собак у ёлки. Найди того, кто сегодня танцует!"></picture>
-<h1>Диско<span>пёс</span></h1><p>Новогодний<br>календарь для собак<br>и их людей</p>
+<h1 aria-label="Диско-пёс">Диско<span class="dash">-</span><span>пёс</span></h1><p>Новогодний<br>календарь для собак<br>и их людей</p>
 <button class="arrow" aria-label="На вечеринку"></button>
 <picture class="placard" aria-hidden="true"><source media="(max-width:767px)" srcset="strings/m6.webp"><img src="strings/d6.webp" alt=""></picture>
 <button class="jump" aria-label="Найди того, кто сегодня танцует!"></button>
@@ -234,4 +234,4 @@ share.onclick=async()=>{
    if(request===postcardRequest)out.textContent=text
  }
 }
-</script><script src="strings.js?v=35"></script></html>
+</script><script src="strings.js?v=36"></script></html>
