@@ -25,6 +25,15 @@ main>.lights{inset:0 auto auto 0;width:100%;height:auto;pointer-events:none}
 dialog{background:transparent;padding:0;overflow:visible;border:none;color:#fff9ee;width:min(88vw,398px,60dvh);max-width:95vw}
 dialog::backdrop{background:#102006cf;backdrop-filter:blur(5px)}
 body:has(dialog[open]){overflow:hidden}
+@media (max-width:767px), (pointer:coarse){
+ @supports selector(body:has(dialog[open])){
+  /* Dim the scene itself, including the area behind iOS browser controls. */
+  html:has(dialog[open]),body:has(dialog[open]){background:#102006}
+  body:has(dialog[open]) main{opacity:.188;filter:blur(5px)}
+  body:has(dialog[open]) #testDays{visibility:hidden}
+  dialog::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+ }
+}
 #close{display:block;margin-left:auto;width:44px;height:44px;font:32px/1 Arial}
 #card{position:relative;display:block;width:100%;aspect-ratio:4/5;perspective:1100px}
 #card{touch-action:manipulation;overflow:visible;-webkit-appearance:none;appearance:none}
