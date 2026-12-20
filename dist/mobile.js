@@ -85,10 +85,32 @@ function mountParty(){
   if(memory.has(slot))return true
   try{return (preview?sessionStorage:localStorage).getItem((preview?'test:':'')+key(slot))==='1'}catch{return false}
  }
- function drawAll(now){for(const paint of painters.values())paint(now);frame=requestAnimationFrame(drawAll)}
+ // Keep each sprite's clock running, but only draw nearby guests.
+ const near=new Set(), running=new Set()
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const i=guests.indexOf(entry.target)
+    if(entry.isIntersecting)near.add(i)
+    else near.delete(i)
+   }
+   playback()
+  },{rootMargin:'100px 0px'})
+  guests.forEach(el=>observer.observe(el))
+ }else guests.forEach((_,i)=>near.add(i))
+ function drawAll(now){
+  frame=0
+  if(document.hidden||dlg.open||!running.size)return
+  for(const paint of running)paint(now)
+  frame=requestAnimationFrame(drawAll)
+ }
  function playback(){
-  cancelAnimationFrame(frame)
-  if(!document.hidden&&!dlg.open&&painters.size)frame=requestAnimationFrame(drawAll)
+  running.clear()
+  if(!document.hidden&&!dlg.open){
+   for(const [i,paint] of painters)if(near.has(i))running.add(paint)
+  }
+  if(!running.size){cancelAnimationFrame(frame);frame=0}
+  else if(!frame)frame=requestAnimationFrame(drawAll)
  }
  function dance(i,version){
   const el=guests[i],[name,,,,,,count,cols,,,a,h]=placements[i]
@@ -143,7 +165,7 @@ function mountParty(){
    }
   })
   playback()
-  if(postcards[20+slot])for(const side of ['f','b'])new Image().src='cards/'+(20+slot)+side+'.webp?v=28'
+  if(postcards[20+slot])prepareFaces(20+slot)
   if(focus)requestAnimationFrame(()=>guests[schedule[slot]].scrollIntoView({block:'center',behavior:'instant'}))
  }
  function confetti(){

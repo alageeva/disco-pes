@@ -34,6 +34,8 @@ body:has(dialog[open]){overflow:hidden}
   dialog::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
  }
 }
+dialog.pointer-open #close:focus{outline:none}
+#close:focus-visible{outline:2px solid #fff2d1;outline-offset:1px;border-radius:50%}
 #close{display:block;margin-left:auto;width:44px;height:44px;font:32px/1 Arial}
 #card{position:relative;display:block;width:100%;aspect-ratio:4/5;perspective:1100px}
 #card{touch-action:manipulation;overflow:visible;-webkit-appearance:none;appearance:none}
@@ -468,6 +470,12 @@ $('.arrow').onclick=()=>scrollTo({top:$('main').offsetTop+$('main').clientWidth*
 $('.jump').onclick=()=>active().scrollIntoView({block:'center',behavior:smooth})
 function turn(back){card.classList.toggle('flipped',back);$('#flip').textContent=back?'Открытка':'Задание';share.hidden=back;out.textContent='';card.ariaLabel=(back?$('#back'):$('#front')).alt+' Перевернуть'}
 let postcardRequest=0,shareFile
+let pointerInput=false
+document.addEventListener('pointerdown',()=>{pointerInput=true},true)
+document.addEventListener('keydown',()=>{
+ pointerInput=false
+ dlg.classList.remove('pointer-open')
+},true)
 async function openPostcard(day){
  const pair=postcards[day]
  if(!pair)return
@@ -488,6 +496,7 @@ async function openPostcard(day){
  card.disabled=true
  $('dialog nav').style.visibility='hidden'
  out.textContent=''
+ dlg.classList.toggle('pointer-open',pointerInput)
  dlg.showModal()
  playback()
  const timer=setTimeout(()=>{if(request===postcardRequest&&dlg.open)out.textContent='Загружаем открытку…'},180)
