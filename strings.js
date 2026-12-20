@@ -24,7 +24,11 @@
  })
  const lights=document.querySelector('.lights')
  lights.style.overflow="visible"
- const bulbs=small?[...lights.querySelectorAll('.spark')].slice(5):[lights]
+ const movingBulbs=small?document.createElementNS('http://www.w3.org/2000/svg','g'):lights
+ if(small){
+  movingBulbs.append(...Array.from(lights.querySelectorAll('.spark')).slice(5))
+  lights.append(movingBulbs)
+ }
  let frame=0,last=-1
  function draw(){
   frame=0
@@ -34,10 +38,8 @@
   if(last===shift)return
   last=shift
   for(const [img,depth] of items)if(depth)img.style.transform='translate3d(0,'+Math.min(depth*shift,(small?76:88)*w/width)+'px,0)'
-  for(const bulb of bulbs){
-   if(small)bulb.setAttribute('transform','translate(0 '+76*progress+')')
-   else bulb.style.transform='translateY('+42*shift+'px)'
-  }
+  if(small)movingBulbs.setAttribute('transform','translate(0 '+76*progress+')')
+  else lights.style.transform='translateY('+42*shift+'px)'
  }
  function update(){if(!frame)frame=requestAnimationFrame(draw)}
  Promise.all(items.map(([img])=>img.decode())).then(()=>{

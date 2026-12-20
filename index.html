@@ -34,6 +34,8 @@ body:has(dialog[open]){overflow:hidden}
   dialog::backdrop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
  }
 }
+dialog.pointer-open #close:focus{outline:none}
+#close:focus-visible{outline:2px solid #fff2d1;outline-offset:1px;border-radius:50%}
 #close{display:block;margin-left:auto;width:44px;height:44px;font:32px/1 Arial}
 #card{position:relative;display:block;width:100%;aspect-ratio:4/5;perspective:1100px}
 #card{touch-action:manipulation;overflow:visible;-webkit-appearance:none;appearance:none}
@@ -91,6 +93,7 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 @media(prefers-reduced-motion:reduce){#warmup i{animation:none}#warmup{transition:none}}
 .placard{left:0;top:138.461538cqw;width:100%;pointer-events:none;z-index:4}
 @media(min-width:768px){.placard{top:31.25cqw}}
+body:has(dialog[open]) :is(.spark,.moving){animation-play-state:paused}
 </style><link rel="stylesheet" href="desktop.css?v=38">
 <div id="warmup" role="status"><section><picture><source media="(prefers-reduced-motion:reduce)" srcset="rest25.webp"><img src="warmup25.webp" width="480" height="334" fetchpriority="high" alt=""></picture>Разминаем лапы<br><i></i><i></i><i></i></section></div>
 <noscript><style>#warmup{display:none}</style></noscript>
@@ -153,13 +156,26 @@ main>.wires{bottom:100%;left:0;width:100%;height:var(--top);overflow:hidden;poin
 <dialog aria-label="Открытка с таксой"><button id="close" aria-label="Закрыть">×</button>
 <button id="card" aria-label="Перевернуть"><span class="faces"><img id="front" alt=""><img id="back" alt=""></span></button>
 <nav><button id="flip">Задание</button><button id="share">Поделиться</button></nav><output aria-live="polite"></output></dialog>
-<script src="desktop.js?v=30"></script><script src="mobile.js?v=party29"></script><script>
+<script src="desktop.js?v=30"></script><script src="mobile.js?v=party30"></script><script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),dog=$('#dog'),card=$('#card'),share=$('#share'),out=$('output')
 const mobile=matchMedia('(max-width:767px)')
 mobile.addEventListener('change',()=>location.reload())
 const postcards={"20":["Пусть счастье виляет тебе хвостом!","Распаковка подарков. Заверни лакомства в бумажные «конфеты», сложи их в коробку и предложи псу распаковать подарок. Для опытных распаковщиков — коробка в коробке. А потом коробка в коробке в коробке…"],"21":["Пусть выходные будут длиннее меня!","Новогоднее предсказание. Выбери три игрушки и придумай для каждой предсказание на следующий год. Какую игрушку первой выберет пёс, такое приключение вас и ждёт!"],"22":["Пусть проблемы будут меньше меня!","Шерлок Холмс. Спрячь лакомство в одном из двух кулаков. Предложи хвостатому детективу определить, в каком. Усложняй задачу, меняя руки за спиной."],"23":["Пусть морда будет довольной весь год!","Собачий кёрлинг. Прокатывай кусочки корма по полу в разные стороны. Пусть пёс ловит их, пока они не укатились! Главное — не забывать про перерывы."],"24":["Пусть год будет мягким и пушистым!","Великие раскопки. Спрячь несколько кусочков корма в складках пледа и разреши собаке устроить настоящие археологические раскопки под твоим присмотром."],"25":["Желаю устать только от отдыха!","Собачье спа. Расстели плед, включи спокойную музыку и устрой сеанс почёсывания любимых мест своего пса. Сегодня у вас полный релакс!"],"26":["Желаю, чтобы тебе всё сходило с лап!","Кубок вкусняшек. Выбери четыре знакомых лакомства. Предлагай их попарно, а победителей двух раундов сведи в финале. Какая вкусняшка станет лучшей в этом году?"],"27":["Желаю жить на широкую лапу!","Найди меня, если сможешь. Спрячь любимую игрушку своего пса и предложи ему отправиться на поиски. Начни с простого укрытия и с каждым раундом усложняй задачу."],"28":["Пусть всё плохое пролетает мимо ушей!","Новогодняя почта. Напиши письмо Деду Морозу от имени своей собаки. О чём бы она попросила, если бы умела писать?"],"29":["Пусть рядом будут только свои!","Секретное рукопожатие. Придумайте с собакой собственное приветствие. Дай пять, касание носом ладони или поклон? Попробуйте разучить новый трюк вместе!"],"30":["Пусть до счастья будет два коротких шага!","Сегодня ты главный. На прогулке позволь собаке самой выбирать маршрут и задерживаться у всех интересных запахов. Сегодня у тебя личный экскурсовод!"],"31":["Пусть весь год играет твоя музыка!","Капсула времени. Сделайте совместную фотографию и напиши несколько строк о вас. Что вы любите, чему научились и о чём мечтаете? Открой послание ровно через год."]}
 $('main').classList.add('party')
 dog.hidden=true
+let warmDay=0,warmFaces=[]
+function prepareFaces(day){
+ if(day===warmDay)return warmFaces
+ warmDay=day
+ warmFaces=['f','b'].map(side=>{
+  const img=new Image()
+  img.decoding='async'
+  img.src='cards/'+day+side+'.webp?v=28'
+  img.decode().catch(()=>{})
+  return img
+ })
+ return warmFaces
+}
 const {active,playback}=mountParty()
 const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'
 // Match the browser's overscroll area to the current end of the scene.
@@ -175,6 +191,12 @@ $('.arrow').onclick=()=>scrollTo({top:$('main').offsetTop+$('main').clientWidth*
 $('.jump').onclick=()=>active().scrollIntoView({block:'center',behavior:smooth})
 function turn(back){card.classList.toggle('flipped',back);$('#flip').textContent=back?'Открытка':'Задание';share.hidden=back;out.textContent='';card.ariaLabel=(back?$('#back'):$('#front')).alt+' Перевернуть'}
 let postcardRequest=0,shareFile
+let pointerInput=false
+document.addEventListener('pointerdown',()=>{pointerInput=true},true)
+document.addEventListener('keydown',()=>{
+ pointerInput=false
+ dlg.classList.remove('pointer-open')
+},true)
 async function openPostcard(day){
  const pair=postcards[day]
  if(!pair)return
@@ -186,19 +208,16 @@ async function openPostcard(day){
  dlg.ariaLabel=labels[schedule[day-20]]+', '+day+' декабря'
  const faces=document.createElement('span')
  faces.className='faces'
- const images=['front','back'].map((id,i)=>{
-   const img=new Image()
-   img.id=id
-   img.alt=pair[i]
-   img.src='cards/'+day+(i?'b':'f')+'.webp?v=28'
-   return img
- })
+ const images=prepareFaces(day)
+ warmDay=0;warmFaces=[]
+ images.forEach((img,i)=>{img.id=i?'back':'front';img.alt=pair[i]})
  faces.append(...images)
  card.replaceChildren()
  card.classList.remove('flipped')
  card.disabled=true
  $('dialog nav').style.visibility='hidden'
  out.textContent=''
+ dlg.classList.toggle('pointer-open',pointerInput)
  dlg.showModal()
  playback()
  const timer=setTimeout(()=>{if(request===postcardRequest&&dlg.open)out.textContent='Загружаем открытку…'},180)
@@ -243,4 +262,4 @@ share.onclick=async()=>{
    if(request===postcardRequest)out.textContent=text
  }
 }
-</script><script src="strings.js?v=36"></script></html>
+</script><script src="strings.js?v=37"></script></html>
