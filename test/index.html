@@ -97,6 +97,7 @@ body{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){#warmup i{animation:none}#warmup{transition:none}}
 .placard{left:0;top:138.461538cqw;width:100%;pointer-events:none;z-index:4}
 @media(min-width:768px){.placard{top:31.25cqw}}
+body:has(dialog[open]) :is(.spark,.moving){animation-play-state:paused}
 </style><link rel="stylesheet" href="desktop.css?v=38">
 <div id="warmup" role="status"><section><picture><source media="(prefers-reduced-motion:reduce)" srcset="rest25.webp"><img src="warmup25.webp" width="480" height="334" fetchpriority="high" alt=""></picture>Разминаем лапы<br><i></i><i></i><i></i></section></div>
 <noscript><style>#warmup{display:none}</style></noscript>
@@ -313,10 +314,32 @@ function mountParty(){
   if(memory.has(slot))return true
   try{return (preview?sessionStorage:localStorage).getItem((preview?'test-page:':'')+key(slot))==='1'}catch{return false}
  }
- function drawAll(now){for(const paint of painters.values())paint(now);frame=requestAnimationFrame(drawAll)}
+ // Keep each sprite's clock running, but only draw nearby guests.
+ const near=new Set(), running=new Set()
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const i=guests.indexOf(entry.target)
+    if(entry.isIntersecting)near.add(i)
+    else near.delete(i)
+   }
+   playback()
+  },{rootMargin:'100px 0px'})
+  guests.forEach(el=>observer.observe(el))
+ }else guests.forEach((_,i)=>near.add(i))
+ function drawAll(now){
+  frame=0
+  if(document.hidden||dlg.open||!running.size)return
+  for(const paint of running)paint(now)
+  frame=requestAnimationFrame(drawAll)
+ }
  function playback(){
-  cancelAnimationFrame(frame)
-  if(!document.hidden&&!dlg.open&&painters.size)frame=requestAnimationFrame(drawAll)
+  running.clear()
+  if(!document.hidden&&!dlg.open){
+   for(const [i,paint] of painters)if(near.has(i))running.add(paint)
+  }
+  if(!running.size){cancelAnimationFrame(frame);frame=0}
+  else if(!frame)frame=requestAnimationFrame(drawAll)
  }
  function dance(i,version){
   const el=guests[i],[name,,,,,,count,cols,,,a,h]=placements[i]
@@ -371,7 +394,7 @@ function mountParty(){
    }
   })
   playback()
-  if(postcards[20+slot])for(const side of ['f','b'])new Image().src='cards/'+(20+slot)+side+'.webp?v=28'
+  if(postcards[20+slot])prepareFaces(20+slot)
   if(focus)requestAnimationFrame(()=>guests[schedule[slot]].scrollIntoView({block:'center',behavior:'instant'}))
  }
  function confetti(){
@@ -417,6 +440,19 @@ mobile.addEventListener('change',()=>location.reload())
 const postcards={"20":["Пусть счастье виляет тебе хвостом!","Распаковка подарков. Заверни лакомства в бумажные «конфеты», сложи их в коробку и предложи псу распаковать подарок. Для опытных распаковщиков — коробка в коробке. А потом коробка в коробке в коробке…"],"21":["Пусть выходные будут длиннее меня!","Новогоднее предсказание. Выбери три игрушки и придумай для каждой предсказание на следующий год. Какую игрушку первой выберет пёс, такое приключение вас и ждёт!"],"22":["Пусть проблемы будут меньше меня!","Шерлок Холмс. Спрячь лакомство в одном из двух кулаков. Предложи хвостатому детективу определить, в каком. Усложняй задачу, меняя руки за спиной."],"23":["Пусть морда будет довольной весь год!","Собачий кёрлинг. Прокатывай кусочки корма по полу в разные стороны. Пусть пёс ловит их, пока они не укатились! Главное — не забывать про перерывы."],"24":["Пусть год будет мягким и пушистым!","Великие раскопки. Спрячь несколько кусочков корма в складках пледа и разреши собаке устроить настоящие археологические раскопки под твоим присмотром."],"25":["Желаю устать только от отдыха!","Собачье спа. Расстели плед, включи спокойную музыку и устрой сеанс почёсывания любимых мест своего пса. Сегодня у вас полный релакс!"],"26":["Желаю, чтобы тебе всё сходило с лап!","Кубок вкусняшек. Выбери четыре знакомых лакомства. Предлагай их попарно, а победителей двух раундов сведи в финале. Какая вкусняшка станет лучшей в этом году?"],"27":["Желаю жить на широкую лапу!","Найди меня, если сможешь. Спрячь любимую игрушку своего пса и предложи ему отправиться на поиски. Начни с простого укрытия и с каждым раундом усложняй задачу."],"28":["Пусть всё плохое пролетает мимо ушей!","Новогодняя почта. Напиши письмо Деду Морозу от имени своей собаки. О чём бы она попросила, если бы умела писать?"],"29":["Пусть рядом будут только свои!","Секретное рукопожатие. Придумайте с собакой собственное приветствие. Дай пять, касание носом ладони или поклон? Попробуйте разучить новый трюк вместе!"],"30":["Пусть до счастья будет два коротких шага!","Сегодня ты главный. На прогулке позволь собаке самой выбирать маршрут и задерживаться у всех интересных запахов. Сегодня у тебя личный экскурсовод!"],"31":["Пусть весь год играет твоя музыка!","Капсула времени. Сделайте совместную фотографию и напиши несколько строк о вас. Что вы любите, чему научились и о чём мечтаете? Открой послание ровно через год."]}
 $('main').classList.add('party')
 dog.hidden=true
+let warmDay=0,warmFaces=[]
+function prepareFaces(day){
+ if(day===warmDay)return warmFaces
+ warmDay=day
+ warmFaces=['f','b'].map(side=>{
+  const img=new Image()
+  img.decoding='async'
+  img.src='cards/'+day+side+'.webp?v=28'
+  img.decode().catch(()=>{})
+  return img
+ })
+ return warmFaces
+}
 const {active,playback}=mountParty()
 const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'
 // Match the browser's overscroll area to the current end of the scene.
@@ -443,13 +479,9 @@ async function openPostcard(day){
  dlg.ariaLabel=labels[schedule[day-20]]+', '+day+' декабря'
  const faces=document.createElement('span')
  faces.className='faces'
- const images=['front','back'].map((id,i)=>{
-   const img=new Image()
-   img.id=id
-   img.alt=pair[i]
-   img.src='cards/'+day+(i?'b':'f')+'.webp?v=28'
-   return img
- })
+ const images=prepareFaces(day)
+ warmDay=0;warmFaces=[]
+ images.forEach((img,i)=>{img.id=i?'back':'front';img.alt=pair[i]})
  faces.append(...images)
  card.replaceChildren()
  card.classList.remove('flipped')
@@ -500,4 +532,60 @@ share.onclick=async()=>{
    if(request===postcardRequest)out.textContent=text
  }
 }
-</script><script src="strings.js?v=36"></script></html>
+</script><script>
+;(()=>{
+ const small=matchMedia('(max-width:767px)').matches
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduce.matches&&small)return
+ const main=document.querySelector('main')
+ const width=small?390:1440
+ const layers=small?[[0,260,0],[1,260,38],[2,260,62],[3,430,50],[4,460,64],[5,555,128]]:
+ [[0,0,0],[1,0,42],[2,195,70],['stars',490,70],[3,320,98],['beads',515,98],[5,425,132]]
+ const group=document.createElement('div')
+ group.setAttribute('aria-hidden','true')
+ group.style.cssText='inset:0;pointer-events:none;overflow:hidden'
+ const items=layers.map(([id,y,depth])=>{
+  const img=new Image()
+  img.alt=''
+  img.style.cssText='position:absolute;left:0;top:'+100*y/width+'cqw;width:100%;height:auto'
+  if(typeof id==='string'){
+   img.style.left=100*520/width+'%'
+   img.style.width=100*400/width+'%'
+   img.src='strings/'+id+'.png'
+  }else if(!small&&id===0)img.src='strings/wall.png'
+  else img.src='strings/'+(small?'m':'d')+id+'.webp'
+  group.append(img)
+  return [img,depth]
+ })
+ const lights=document.querySelector('.lights')
+ lights.style.overflow="visible"
+ const movingBulbs=small?document.createElementNS('http://www.w3.org/2000/svg','g'):lights
+ if(small){
+  movingBulbs.append(...Array.from(lights.querySelectorAll('.spark')).slice(5))
+  lights.append(movingBulbs)
+ }
+ let frame=0,last=-1
+ function draw(){
+  frame=0
+  const w=main.clientWidth
+  const progress=reduce.matches?0:Math.min(1,Math.max(0,-main.getBoundingClientRect().top/(w*(small?1.58:.41))))
+  const shift=progress*w/width
+  if(last===shift)return
+  last=shift
+  for(const [img,depth] of items)if(depth)img.style.transform='translate3d(0,'+Math.min(depth*shift,(small?76:88)*w/width)+'px,0)'
+  if(small)movingBulbs.setAttribute('transform','translate(0 '+76*progress+')')
+  else lights.style.transform='translateY('+42*shift+'px)'
+ }
+ function update(){if(!frame)frame=requestAnimationFrame(draw)}
+ Promise.all(items.map(([img])=>img.decode())).then(()=>{
+  main.querySelector('picture').after(group)
+  main.classList.add('layered')
+  draw()
+  addEventListener('scroll',update,{passive:true})
+  addEventListener('resize',update)
+  addEventListener('pageshow',update)
+  reduce.addEventListener('change',update)
+ }).catch(()=>group.remove())
+})()
+
+</script></html>
