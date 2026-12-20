@@ -143,7 +143,7 @@ function mountParty(){
    }
   })
   playback()
-  if(postcards[20+slot])for(const side of ['f','b'])new Image().src='cards/'+(20+slot)+side+'.webp?v=27'
+  if(postcards[20+slot])for(const side of ['f','b'])new Image().src='cards/'+(20+slot)+side+'.webp?v=28'
   if(focus)requestAnimationFrame(()=>guests[schedule[slot]].scrollIntoView({block:'center',behavior:'instant'}))
  }
  function confetti(){
