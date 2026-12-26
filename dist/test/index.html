@@ -309,7 +309,7 @@ function mountParty(){
    }
   })
  }
- let current=-2,frame=0,opened=-1,revision=0
+ let current=-2,frame=0,opened=-1
  const painters=new Map(), memory=new Set(),sign=$('.jump')
  const key=slot=>'disco-pes:2026:12:'+(slot+20)
  function complete(slot){
@@ -317,7 +317,10 @@ function mountParty(){
   try{return (preview?sessionStorage:localStorage).getItem((preview?'test-page:':'')+key(slot))==='1'}catch{return false}
  }
  // Keep each sprite's clock running, but only draw nearby guests.
- const near=new Set(), running=new Set()
+ const near=new Set(), running=new Set(), wanted=new Set(), loading=new Set()
+ const sheets={
+  corgi:[89,10,232,232],poodle:[49,7,368,404],dachshund:[25,5,416,164]
+ }
  if('IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{
    for(const entry of entries){
@@ -338,13 +341,16 @@ function mountParty(){
  function playback(){
   running.clear()
   if(!document.hidden&&!dlg.open){
+   for(const i of wanted)if(near.has(i)&&!painters.has(i)&&!loading.has(i))dance(i)
    for(const [i,paint] of painters)if(near.has(i))running.add(paint)
   }
   if(!running.size){cancelAnimationFrame(frame);frame=0}
   else if(!frame)frame=requestAnimationFrame(drawAll)
  }
- function dance(i,version){
-  const el=guests[i],[name,,,,,,count,cols,,,a,h]=placements[i]
+ function dance(i){
+  loading.add(i)
+  const el=guests[i],[name,,,,,,frames,columns,,,a,h]=placements[i]
+  const [count,cols,sw,sh]=sheets[name]||[frames,columns,a,h]
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),sprite=new Image()
   if(name==='corgi')canvas.style.transform='scaleX(-1)'
   // The boxer's pose begins at (22,5) inside the first sprite cell.
@@ -356,14 +362,15 @@ function mountParty(){
   canvas.width=a;canvas.height=h
   const fps=name==='dachshund'?19.2:24
   sprite.onload=()=>{
-   if(version!==revision)return
+   loading.delete(i)
+   if(!wanted.has(i))return
    const start=boxer?performance.now():0
    let prev=-1
    const paint=now=>{
-    const f=Math.floor(Math.max(0,now-start)*fps/1000)%count+(name==="corgi"?11:0)
+    const f=Math.floor(Math.max(0,now-start)*fps/1000)%count
     if(prev!==f){
      ctx.clearRect(0,0,a,h)
-     ctx.drawImage(sprite,f%cols*a,Math.floor(f/cols)*h,a,h,0,0,a,h)
+     ctx.drawImage(sprite,f%cols*sw,Math.floor(f/cols)*sh,sw,sh,0,0,a,h)
      prev=f
     }
    }
@@ -371,10 +378,11 @@ function mountParty(){
    el.append(canvas);el.firstChild.style.visibility='hidden'
    painters.set(i,paint);playback()
   }
-  sprite.src=i===8?'teal-dance.webp':'mobile/'+name+'-dance.webp?v='+(name==='borzoi'?30:name==='mutt'?28:26)
+  sprite.onerror=()=>loading.delete(i)
+  sprite.src=sheets[name]?'test/'+name+'.webp?v=1':'mobile/'+name+'-dance.webp?v='+(name==='borzoi'?30:name==='mutt'?28:26)
  }
  function show(slot,focus){
-  current=slot;revision++
+  current=slot
   const party=all||complete(slot),final=party&&slot===11
   sign.textContent=party?(final?'С Новым годом!':'Вечеринка набирает обороты!'):''
   if(!mobile.matches&&!party)sign.textContent='Найди того, кто сегодня танцует!'
@@ -388,11 +396,11 @@ function mountParty(){
    const el=guests[i]
    el.disabled=k>slot
    if(k===slot||party&&k<slot){
-    if(!painters.has(i))dance(i,revision)
+    wanted.add(i)
    }else{
     el.querySelector('canvas')?.remove()
     el.firstChild.style.visibility=''
-    painters.delete(i)
+    wanted.delete(i);painters.delete(i)
    }
   })
   playback()
