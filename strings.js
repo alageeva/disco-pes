@@ -8,7 +8,7 @@
  [[0,0,0],[1,0,42],[2,195,70],['stars',490,70],[3,320,98],['beads',515,98],[5,425,132]]
  const group=document.createElement('div')
  group.setAttribute('aria-hidden','true')
- group.style.cssText='inset:0;pointer-events:none;overflow:hidden'
+ group.style.cssText='inset:0;pointer-events:none;overflow:hidden'+(small?';bottom:auto;height:300cqw':'')
  const items=layers.map(([id,y,depth])=>{
   const img=new Image()
   img.alt=''
@@ -32,16 +32,22 @@
  let frame=0,last=-1
  function draw(){
   frame=0
-  const w=main.clientWidth
-  const progress=reduce.matches?0:Math.min(1,Math.max(0,-main.getBoundingClientRect().top/(w*(small?1.58:.41))))
+  const w=sceneMetrics.width
+  const progress=reduce.matches?0:Math.min(1,Math.max(0,(window.scrollY-sceneMetrics.top)/(w*(small?1.58:.41))))
   const shift=progress*w/width
-  if(last===shift)return
-  last=shift
+  if(last===progress*w)return
+  last=progress*w
   for(const [img,depth] of items)if(depth)img.style.transform='translate3d(0,'+Math.min(depth*shift,(small?76:88)*w/width)+'px,0)'
-  if(small)movingBulbs.setAttribute('transform','translate(0 '+76*progress+')')
+  if(small)movingBulbs.style.transform='translate3d(0,'+76*progress+'px,0)'
   else lights.style.transform='translateY('+42*shift+'px)'
  }
- function update(){if(!frame)frame=requestAnimationFrame(draw)}
+ function update(){
+  if(frame)return
+  const w=sceneMetrics.width
+  const y=window.scrollY-sceneMetrics.top
+  if(last===w&&y>=w*(small?1.58:.41)&&!reduce.matches)return
+  frame=requestAnimationFrame(draw)
+ }
  Promise.all(items.map(([img])=>img.decode())).then(()=>{
   main.querySelector('picture').after(group)
   main.classList.add('layered')
@@ -52,3 +58,4 @@
   reduce.addEventListener('change',update)
  }).catch(()=>group.remove())
 })()
+

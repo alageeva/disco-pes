@@ -156,7 +156,7 @@ body:has(dialog[open]) :is(.spark,.moving){animation-play-state:paused}
 <dialog aria-label="Открытка с таксой"><button id="close" aria-label="Закрыть">×</button>
 <button id="card" aria-label="Перевернуть"><span class="faces"><img id="front" alt=""><img id="back" alt=""></span></button>
 <nav><button id="flip">Задание</button><button id="share">Поделиться</button></nav><output aria-live="polite"></output></dialog>
-<script src="desktop.js?v=30"></script><script src="mobile.js?v=party35"></script><script>
+<script src="desktop.js?v=30"></script><script src="mobile.js?v=party37"></script><script>
 const $=s=>document.querySelector(s),dlg=$('dialog'),dog=$('#dog'),card=$('#card'),share=$('#share'),out=$('output')
 const mobile=matchMedia('(max-width:767px)')
 mobile.addEventListener('change',()=>location.reload())
@@ -179,14 +179,26 @@ function prepareFaces(day){
 const {active,playback}=mountParty()
 const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'
 // Match the browser's overscroll area to the current end of the scene.
+const sceneMetrics={top:0,width:0,floor:0}
+let floorVisible
 function syncEdge(){
- const scene=$('main').getBoundingClientRect()
- document.documentElement.classList.toggle('floor',scene.top+scene.height*.53<innerHeight/2)
+ const floor=window.scrollY>sceneMetrics.floor
+ if(floor===floorVisible)return
+ floorVisible=floor
+ document.documentElement.classList.toggle('floor',floor)
+}
+function measureScene(){
+ const main=$('main'),rect=main.getBoundingClientRect()
+ sceneMetrics.top=rect.top+window.scrollY
+ sceneMetrics.width=main.clientWidth
+ sceneMetrics.floor=sceneMetrics.top+rect.height*.53-innerHeight/2
+ syncEdge()
 }
 window.addEventListener('scroll',syncEdge,{passive:true})
-window.addEventListener('resize',syncEdge)
-window.addEventListener('pageshow',syncEdge)
-syncEdge()
+window.addEventListener('resize',measureScene)
+window.addEventListener('pageshow',measureScene)
+measureScene()
+if('ResizeObserver' in window)new ResizeObserver(measureScene).observe($('main'))
 $('.arrow').onclick=()=>scrollTo({top:$('main').offsetTop+$('main').clientWidth*(mobile.matches?1.35:.31),behavior:smooth})
 $('.jump').onclick=()=>active().scrollIntoView({block:'center',behavior:smooth})
 function turn(back){card.classList.toggle('flipped',back);$('#flip').textContent=back?'Открытка':'Задание';share.hidden=back;out.textContent='';card.ariaLabel=(back?$('#back'):$('#front')).alt+' Перевернуть'}
@@ -262,4 +274,4 @@ share.onclick=async()=>{
    if(request===postcardRequest)out.textContent=text
  }
 }
-</script><script src="strings.js?v=37"></script></html>
+</script><script src="strings.js?v=38"></script></html>
