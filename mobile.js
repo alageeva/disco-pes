@@ -1,4 +1,4 @@
-const placements=[["chi", 116, 778, 112, 3, 200, 96, 11, 29, 16, 148, 162], ["borzoi", 6, 1129, 174, 3, 320, 41, 6, 16, 34, 280, 226], ["shepherd", 210, 1059, 222, 3, 288, 36, 7, 51, 28, 182, 237], ["boxer", 192, 1248, 206, 1, 320, 20, 6, 74, 32, 168, 254], ["mutt", -42, 1294, 252, 1, 336, 56, 9, 55, 40, 219, 263], ["basenji", 212, 1429, 182, 1, 272, 38, 6, 42, 42, 222, 186], ["spitz", -14, 1639, 149, 3, 240, 43, 7, 34, 10, 171, 178], ["dachshund", 12, 1629.1, 374.4, 3, 512, 24, 4, 48, 176, 416, 164], ["corgi", 207.55, 1877.85, 152.1, 3, 256, 94, 11, 0, 0, 256, 256], ["spaniel", -14, 1844, 245, 3, 400, 24, 6, 62, 50, 267, 290], ["yorkie", -7, 2048, 160, 3, 256, 51, 8, 32, 37, 172, 176], ["poodle", 70, 2010, 350, 4, 512, 49, 8, 48, 20, 415, 455]]
+const placements=[["chi", 116, 778, 112, 3, 200, 96, 11, 29, 16, 148, 162], ["borzoi", 6, 1129, 174, 1, 320, 41, 6, 16, 34, 280, 226], ["shepherd", 210, 1059, 222, 3, 288, 36, 7, 51, 28, 182, 237], ["boxer", 192, 1248, 206, 1, 320, 20, 6, 74, 32, 168, 254], ["mutt", -42, 1294, 252, 1, 336, 56, 9, 55, 40, 219, 263], ["basenji", 212, 1429, 182, 1, 272, 38, 6, 42, 42, 222, 186], ["spitz", -14, 1639, 149, 3, 240, 43, 7, 34, 10, 171, 178], ["dachshund", 12, 1629.1, 374.4, 3, 512, 24, 4, 48, 176, 416, 164], ["corgi", 207.55, 1877.85, 152.1, 3, 256, 94, 11, 0, 0, 256, 256], ["spaniel", -14, 1844, 245, 3, 400, 24, 6, 62, 50, 267, 290], ["yorkie", -7, 2048, 160, 3, 256, 51, 8, 32, 37, 172, 176], ["poodle", 70, 2010, 350, 4, 512, 49, 8, 48, 20, 415, 455]]
 const labels=['Чихуахуа','Борзая','Овчарка','Боксёр','Дворняжка','Басенджи','Шпиц','Такса','Корги','Спаниель','Йорк','Пудель-диджей']
 // December 20–31, independent of the drawing order.
 const lineup=["mutt","dachshund","chi","boxer","spitz","borzoi","basenji","yorkie","spaniel","shepherd","corgi","poodle"]
@@ -140,7 +140,7 @@ function mountParty(){
    el.append(canvas);el.firstChild.style.visibility='hidden'
    painters.set(i,paint);playback()
   }
-  sprite.src=i===8?'teal-dance.webp':'mobile/'+name+'-dance.webp?v=17'
+  sprite.src=i===8?'teal-dance.webp':'mobile/'+name+'-dance.webp?v=26'
  }
  function show(slot,focus){
   current=slot;revision++
@@ -203,3 +203,4 @@ function mountParty(){
  if(!preview)window.addEventListener('storage',e=>{if(e.key===key(current))show(current,false)})
  return {playback,active:()=>current<0?sign:guests[schedule[all?0:current]]}
 }
+
