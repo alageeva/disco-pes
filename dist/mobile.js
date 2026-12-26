@@ -140,7 +140,7 @@ function mountParty(){
    el.append(canvas);el.firstChild.style.visibility='hidden'
    painters.set(i,paint);playback()
   }
-  sprite.src=i===8?'teal-dance.webp':'mobile/'+name+'-dance.webp?v='+(name==='borzoi'?29:name==='mutt'?28:26)
+  sprite.src=i===8?'teal-dance.webp':'mobile/'+name+'-dance.webp?v='+(name==='borzoi'?30:name==='mutt'?28:26)
  }
  function show(slot,focus){
   current=slot;revision++
